@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">TrackBuddy</string>
+    <string name="desc_stat_icon">Statistic Icon</string>
 </resources>

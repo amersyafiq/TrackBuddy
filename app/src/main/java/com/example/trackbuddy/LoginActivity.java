@@ -54,9 +54,11 @@ public class LoginActivity extends AppCompatActivity implements View.OnClickList
             return;
         }
 
-        if (dbHelper.checkUser(username, password)) {
+        int userId = dbHelper.getUserId(username, password);
+        if (userId != -1) {
             Intent intent = new Intent(LoginActivity.this, MainActivity.class);
             intent.putExtra("USERNAME", username);
+            intent.putExtra("USER_ID", userId);
             startActivity(intent);
             finish();
         } else {

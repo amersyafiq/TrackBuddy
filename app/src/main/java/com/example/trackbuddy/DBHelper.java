@@ -10,7 +10,7 @@ public class DBHelper extends SQLiteOpenHelper {
 
     // Database Information
     private static final String DATABASE_NAME = "trackbuddy.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
 
     // --- TABLE NAMES ---
     private static final String TABLE_USER = "user_table";
@@ -33,6 +33,7 @@ public class DBHelper extends SQLiteOpenHelper {
     private static final String COL_ADDRESS2 = "address2";
     private static final String COL_ADDRESS3 = "address3";
     private static final String COL_ADDRESS4 = "address4";
+    private static final String COL_F_USER_ID = "user_id"; // FK to User Table
 
     // --- EVENT TABLE COLUMNS ---
     private static final String COL_EVENT_ID = "event_id";
@@ -67,6 +68,7 @@ public class DBHelper extends SQLiteOpenHelper {
         // Friend Table
         String createTableFriend = "CREATE TABLE " + TABLE_FRIEND + " ("
                 + COL_FRIEND_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_F_USER_ID + " INTEGER, "
                 + COL_PHOTO_URI + " TEXT, "
                 + COL_NAME + " TEXT, "
                 + COL_GENDER + " TEXT, "
@@ -75,7 +77,8 @@ public class DBHelper extends SQLiteOpenHelper {
                 + COL_ADDRESS1 + " TEXT, "
                 + COL_ADDRESS2 + " TEXT, "
                 + COL_ADDRESS3 + " TEXT, "
-                + COL_ADDRESS4 + " TEXT)";
+                + COL_ADDRESS4 + " TEXT, "
+                + "FOREIGN KEY(" + COL_F_USER_ID + ") REFERENCES " + TABLE_USER + "(" + COL_USER_ID + ") ON DELETE CASCADE)";
         db.execSQL(createTableFriend);
 
         // Event Table
@@ -106,13 +109,21 @@ public class DBHelper extends SQLiteOpenHelper {
     }
 
     // Check credentials for Login Screen
-    public boolean checkUser(String username, String password) {
+    public int getUserId(String username, String password) {
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_USER + " WHERE "
+        Cursor cursor = db.rawQuery("SELECT " + COL_USER_ID + " FROM " + TABLE_USER + " WHERE "
                 + COL_USERNAME + "=? AND " + COL_PASSWORD + "=?", new String[]{username, password});
-        boolean exists = (cursor.getCount() > 0);
+        int id = -1;
+        if (cursor.moveToFirst()) {
+            id = cursor.getInt(0);
+        }
         cursor.close();
-        return exists;
+        return id;
+    }
+
+    // Check credentials for Login Screen (Legacy kept for compatibility if needed elsewhere)
+    public boolean checkUser(String username, String password) {
+        return getUserId(username, password) != -1;
     }
 
     // Check if a username is already registered
@@ -135,10 +146,11 @@ public class DBHelper extends SQLiteOpenHelper {
     }
 
     // CREATE: Add a new friend
-    public long addFriend(String photoUri, String name, String gender, String hpNo, String email,
+    public long addFriend(int userId, String photoUri, String name, String gender, String hpNo, String email,
                           String add1, String add2, String add3, String add4) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
+        values.put(COL_F_USER_ID, userId);
         values.put(COL_PHOTO_URI, photoUri);
         values.put(COL_NAME, name);
         values.put(COL_GENDER, gender);
@@ -259,5 +271,55 @@ public class DBHelper extends SQLiteOpenHelper {
         ContentValues values = new ContentValues();
         values.put(COL_NOTIFIED, 1);
         db.update(TABLE_EVENT, values, COL_EVENT_ID + "=?", new String[]{String.valueOf(eventId)});
+    }
+
+    // --- STATISTICS METHODS ---
+
+    public int getFriendsCount(int userId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT COUNT(*) FROM " + TABLE_FRIEND + " WHERE " + COL_F_USER_ID + "=?", new String[]{String.valueOf(userId)});
+        int count = 0;
+        if (cursor.moveToFirst()) count = cursor.getInt(0);
+        cursor.close();
+        return count;
+    }
+
+    public int getEventsCount(int userId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT COUNT(*) FROM " + TABLE_EVENT + " e " +
+                " JOIN " + TABLE_FRIEND + " f ON e." + COL_EV_FRIEND_ID + " = f." + COL_FRIEND_ID +
+                " WHERE f." + COL_F_USER_ID + "=?";
+        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(userId)});
+        int count = 0;
+        if (cursor.moveToFirst()) count = cursor.getInt(0);
+        cursor.close();
+        return count;
+    }
+
+    /**
+     * Get the upcoming birthday.
+     * Note: This assumes birthdays are stored in the EVENT table with title "Birthday"
+     * or similar. If there's no specific birthday field, we might look for events.
+     */
+    public String getUpcomingBirthday(int userId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        // Look for the event with "Birthday" in the title, closest to current date (and in the future)
+        // Sort by date. This is simplified logic.
+        String query = "SELECT f." + COL_NAME + ", e." + COL_EVENT_DATE +
+                " FROM " + TABLE_EVENT + " e " +
+                " JOIN " + TABLE_FRIEND + " f ON e." + COL_EV_FRIEND_ID + " = f." + COL_FRIEND_ID +
+                " WHERE f." + COL_F_USER_ID + "=? AND e." + COL_TITLE + " LIKE '%Birthday%'" +
+                " AND e." + COL_EVENT_DATE + " >= date('now')" +
+                " ORDER BY e." + COL_EVENT_DATE + " ASC LIMIT 1";
+
+        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(userId)});
+        String result = "No upcoming birthdays";
+        if (cursor.moveToFirst()) {
+            String name = cursor.getString(0);
+            String date = cursor.getString(1);
+            result = name + "'s birthday is on " + date;
+        }
+        cursor.close();
+        return result;
     }
 }
