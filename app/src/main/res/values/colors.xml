@@ -1,5 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Brand / primary -->
+    <color name="primary_teal">#1CA7B8</color>
+    <color name="primary_teal_dark">#127886</color>
+    <color name="gradient_start">#155A6E</color>
+    <color name="gradient_end">#2CA9BE</color>
+
+    <!-- Neutrals -->
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="background_light">#F6F9FA</color>
+    <color name="text_primary">#1A1A2E</color>
+    <color name="text_secondary">#6B7280</color>
+    <color name="text_hint">#9CA3AF</color>
+    <color name="divider">#E5E7EB</color>
+    <color name="input_bg">#F1F3F5</color>
+    <color name="card_shadow">#1A000000</color>
+
+    <!-- Badges -->
+    <color name="badge_male_bg">#EEF1F4</color>
+    <color name="badge_male_text">#55606B</color>
+    <color name="badge_female_bg">#E7F3FD</color>
+    <color name="badge_female_text">#2B7FD1</color>
+    <color name="badge_nonbinary_bg">#F1EAFB</color>
+    <color name="badge_nonbinary_text">#8B5CF6</color>
+
+    <!-- Avatar placeholder backgrounds (initials) -->
+    <color name="avatar_bg_1">#8B5CF6</color>
+    <color name="avatar_bg_2">#2B7FD1</color>
+    <color name="avatar_bg_3">#EC8B3A</color>
+    <color name="avatar_bg_4">#22A06B</color>
+
+    <!-- Status -->
+    <color name="danger_red">#E4574C</color>
+    <color name="link_blue">#2B7FD1</color>
 </resources>
