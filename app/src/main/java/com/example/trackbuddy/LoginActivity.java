@@ -39,7 +39,10 @@ public class LoginActivity extends AppCompatActivity implements View.OnClickList
     public void onClick(View v) {
         int id = v.getId();
         if (id == R.id.btnLogin) attemptLogin();
-        else if (id == R.id.tvSignUpLink) Toast.makeText(this, "Sign up is not available in this build.", Toast.LENGTH_SHORT).show();
+        else if (id == R.id.tvSignUpLink) {
+            startActivity(new Intent(LoginActivity.this, RegisterActivity.class));
+            finish();
+        }
     }
 
     private void attemptLogin() {
