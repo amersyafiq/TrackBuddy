@@ -115,6 +115,25 @@ public class DBHelper extends SQLiteOpenHelper {
         return exists;
     }
 
+    // Check if a username is already registered
+    public boolean isUsernameTaken(String username) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_USER + " WHERE " + COL_USERNAME + "=?",
+                new String[]{username});
+        boolean exists = (cursor.getCount() > 0);
+        cursor.close();
+        return exists;
+    }
+
+    // Insert a new user account, returns the new row id, or -1 on failure
+    public long registerUser(String username, String password) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_USERNAME, username);
+        values.put(COL_PASSWORD, password);
+        return db.insert(TABLE_USER, null, values);
+    }
+
     // CREATE: Add a new friend
     public long addFriend(String photoUri, String name, String gender, String hpNo, String email,
                           String add1, String add2, String add3, String add4) {
