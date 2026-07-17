@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity implements View.OnClickListener {
+    DBHelper dbHelper;
     ViewPager2 viewPager2;
     TextView tvGreeting;
     ImageView btnLogout;
@@ -33,7 +34,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        DBHelper dbHelper = new DBHelper(this);
+        dbHelper = new DBHelper(this);
 
         // Logout if no user ID
         SharedPreferences sharedPreferences = getSharedPreferences("UserSession", MODE_PRIVATE);
