@@ -6,6 +6,11 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import com.example.trackbuddy.model.Friend;
+
+import java.util.ArrayList;
+import java.util.List;
+
 public class DBHelper extends SQLiteOpenHelper {
 
     // Database Information
@@ -96,8 +101,8 @@ public class DBHelper extends SQLiteOpenHelper {
 
         // TEST DATA (admin / admin123)
         db.execSQL("INSERT INTO " + TABLE_USER + " (username, password) VALUES ('admin', 'admin123')");
-        db.execSQL("INSERT INTO " + TABLE_FRIEND + " (name, gender, hp_no, email, address4) VALUES ('Nabil', 'Male', '012-3456789', 'nabil@example.com', 'SELANGOR')");
-        db.execSQL("INSERT INTO " + TABLE_FRIEND + " (name, gender, hp_no, email, address4) VALUES ('Sofiya', 'Female', '019-8765432', 'sofiya@example.com', 'KUALA LUMPUR')");
+        db.execSQL("INSERT INTO " + TABLE_FRIEND + " (name, user_id, gender, hp_no, email, address4) VALUES ('Nabil', 1, 'Male', '012-3456789', 'nabil@example.com', 'SELANGOR')");
+        db.execSQL("INSERT INTO " + TABLE_FRIEND + " (name, user_id, gender, hp_no, email, address4) VALUES ('Sofiya', 1, 'Female', '019-8765432', 'sofiya@example.com', 'KUALA LUMPUR')");
     }
 
     @Override
@@ -165,9 +170,56 @@ public class DBHelper extends SQLiteOpenHelper {
     }
 
     // READ: Get all friends (For Friend List Screen)
-    public Cursor getAllFriends() {
+    public List<Friend> getAllFriends(int userId) {
+        List<Friend> list = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
-        return db.rawQuery("SELECT * FROM " + TABLE_FRIEND + " ORDER BY " + COL_NAME + " ASC", null);
+        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_FRIEND + " WHERE " + COL_F_USER_ID + "=?" + " ORDER BY " + COL_NAME + " ASC", new String[]{String.valueOf(userId)});
+
+        if (cursor.moveToFirst()) {
+            do {
+                Friend friend = new Friend();
+                friend.setId(cursor.getInt(cursor.getColumnIndexOrThrow(COL_FRIEND_ID)));
+                friend.setPhotoUri(cursor.getString(cursor.getColumnIndexOrThrow(COL_PHOTO_URI)));
+                friend.setName(cursor.getString(cursor.getColumnIndexOrThrow(COL_NAME)));
+                friend.setGender(cursor.getString(cursor.getColumnIndexOrThrow(COL_GENDER)));
+                friend.setHpNo(cursor.getString(cursor.getColumnIndexOrThrow(COL_HP_NO)));
+                friend.setEmail(cursor.getString(cursor.getColumnIndexOrThrow(COL_EMAIL)));
+                friend.setAddress1(cursor.getString(cursor.getColumnIndexOrThrow(COL_ADDRESS1)));
+                friend.setAddress2(cursor.getString(cursor.getColumnIndexOrThrow(COL_ADDRESS2)));
+                friend.setAddress3(cursor.getString(cursor.getColumnIndexOrThrow(COL_ADDRESS3)));
+                friend.setAddress4(cursor.getString(cursor.getColumnIndexOrThrow(COL_ADDRESS4)));
+                list.add(friend);
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        return list;
+    }
+
+    // READ: Search for friends name (For Friend List Screen)
+    public List<Friend> searchFriend(int userId, String key) {
+        List<Friend> list = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_FRIEND + " WHERE " + COL_F_USER_ID + "=? AND " + COL_NAME + " LIKE ?" + " ORDER BY " + COL_NAME + " ASC",
+                new String[]{String.valueOf(userId), "%" + key + "%"});
+
+        if (cursor.moveToFirst()) {
+            do {
+                Friend friend = new Friend();
+                friend.setId(cursor.getInt(cursor.getColumnIndexOrThrow(COL_FRIEND_ID)));
+                friend.setPhotoUri(cursor.getString(cursor.getColumnIndexOrThrow(COL_PHOTO_URI)));
+                friend.setName(cursor.getString(cursor.getColumnIndexOrThrow(COL_NAME)));
+                friend.setGender(cursor.getString(cursor.getColumnIndexOrThrow(COL_GENDER)));
+                friend.setHpNo(cursor.getString(cursor.getColumnIndexOrThrow(COL_HP_NO)));
+                friend.setEmail(cursor.getString(cursor.getColumnIndexOrThrow(COL_EMAIL)));
+                friend.setAddress1(cursor.getString(cursor.getColumnIndexOrThrow(COL_ADDRESS1)));
+                friend.setAddress2(cursor.getString(cursor.getColumnIndexOrThrow(COL_ADDRESS2)));
+                friend.setAddress3(cursor.getString(cursor.getColumnIndexOrThrow(COL_ADDRESS3)));
+                friend.setAddress4(cursor.getString(cursor.getColumnIndexOrThrow(COL_ADDRESS4)));
+                list.add(friend);
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        return list;
     }
 
     // READ: Get single friend detail
@@ -198,13 +250,6 @@ public class DBHelper extends SQLiteOpenHelper {
     public void deleteFriend(int id) {
         SQLiteDatabase db = this.getWritableDatabase();
         db.delete(TABLE_FRIEND, COL_FRIEND_ID + "=?", new String[]{String.valueOf(id)});
-    }
-
-    // SEARCH: Search friend by name (For Search Screen)
-    public Cursor searchFriends(String keyword) {
-        SQLiteDatabase db = this.getReadableDatabase();
-        return db.rawQuery("SELECT * FROM " + TABLE_FRIEND + " WHERE " + COL_NAME + " LIKE ? ORDER BY " + COL_NAME + " ASC",
-                new String[]{"%" + keyword + "%"});
     }
 
     // Get count of friends grouped by gender (For Pie/Bar Chart)
@@ -317,7 +362,7 @@ public class DBHelper extends SQLiteOpenHelper {
         if (cursor.moveToFirst()) {
             String name = cursor.getString(0);
             String date = cursor.getString(1);
-            result = name + "'s birthday is on " + date;
+            result = name + "\u0027s birthday is on " + date;
         }
         cursor.close();
         return result;
