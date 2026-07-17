@@ -12,14 +12,14 @@
         android:gravity="center"
         android:clickable="true"
         android:focusable="true"
-        android:background="?attr/selectableItemBackground">
+        android:foreground="?attr/selectableItemBackground">
 
         <ImageView
             android:id="@+id/navMenuIcon"
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:src="@drawable/ic_menu_grid"
-            app:tint="@color/text_secondary" />
+            app:tint="@color/primary_teal" />
 
         <TextView
             android:id="@+id/navMenuLabel"
@@ -28,7 +28,7 @@
             android:layout_marginTop="5dp"
             android:text="Menu"
             android:textSize="18sp"
-            android:textColor="@color/text_secondary" />
+            android:textColor="@color/primary_teal" />
     </LinearLayout>
 
     <LinearLayout
@@ -41,7 +41,7 @@
         android:gravity="center"
         android:clickable="true"
         android:focusable="true"
-        android:background="?attr/selectableItemBackground">
+        android:foreground="?attr/selectableItemBackground">
 
         <ImageView
             android:id="@+id/navFriendsIcon"
@@ -70,7 +70,7 @@
         android:gravity="center"
         android:clickable="true"
         android:focusable="true"
-        android:background="?attr/selectableItemBackground">
+        android:foreground="?attr/selectableItemBackground">
 
         <ImageView
             android:id="@+id/navEventsIcon"
@@ -99,7 +99,7 @@
         android:gravity="center"
         android:clickable="true"
         android:focusable="true"
-        android:background="?attr/selectableItemBackground">
+        android:foreground="?attr/selectableItemBackground">
 
         <ImageView
             android:id="@+id/navReportsIcon"

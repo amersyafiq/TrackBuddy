@@ -1,6 +1,7 @@
 package com.example.trackbuddy;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
@@ -49,16 +50,27 @@ public class LoginActivity extends AppCompatActivity implements View.OnClickList
         String username = etUsername.getText().toString().trim();
         String password = etPassword.getText().toString().trim();
 
-        if (username.isEmpty() || password.isEmpty()) {
-            Toast.makeText(this, "Please enter both username and password.", Toast.LENGTH_SHORT).show();
+        if (username.isEmpty()) {
+            etUsername.setError("Please enter username");
+            etUsername.requestFocus();
+            return;
+        }
+
+        if (password.isEmpty()) {
+            etPassword.setError("Please enter password");
+            etPassword.requestFocus();
             return;
         }
 
         int userId = dbHelper.getUserId(username, password);
         if (userId != -1) {
+            SharedPreferences sharedPreferences = getSharedPreferences("UserSession", MODE_PRIVATE);
+            SharedPreferences.Editor editor = sharedPreferences.edit();
+            editor.putInt("userId", userId);
+            editor.putString("username", username);
+            editor.apply();
+
             Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-            intent.putExtra("USERNAME", username);
-            intent.putExtra("USER_ID", userId);
             startActivity(intent);
             finish();
         } else {

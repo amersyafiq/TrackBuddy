@@ -9,7 +9,12 @@ import androidx.core.content.ContextCompat;
 
 public class NavHelper {
 
-    public enum Tab { MENU, FRIENDS, EVENTS, REPORTS }
+    public enum Tab {
+        MENU,
+        FRIENDS,
+        EVENTS,
+        REPORTS
+    }
 
     public static void setSelected(Activity activity, Tab selected) {
 
@@ -28,7 +33,6 @@ public class NavHelper {
         if (menuIcon == null) return; // bottom nav not present on this screen
 
         int teal = ContextCompat.getColor(activity, R.color.primary_teal);
-        int white = ContextCompat.getColor(activity, R.color.white);
         int gray = ContextCompat.getColor(activity, R.color.text_secondary);
 
         // Reset all to unselected
@@ -43,8 +47,8 @@ public class NavHelper {
 
         switch (selected) {
             case MENU:
-                menuIcon.setImageTintList(android.content.res.ColorStateList.valueOf(white));
-                menuLabel.setTextColor(white);
+                menuIcon.setImageTintList(android.content.res.ColorStateList.valueOf(teal));
+                menuLabel.setTextColor(teal);
                 break;
             case FRIENDS:
                 friendsIcon.setImageTintList(android.content.res.ColorStateList.valueOf(teal));
