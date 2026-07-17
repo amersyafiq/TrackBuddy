@@ -1,16 +1,12 @@
-package com.example.trackbuddy;
+package com.example.trackbuddy.activity;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.view.View;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
+import com.example.trackbuddy.R;
 import com.example.trackbuddy.databinding.ActivitySplashBinding;
 
 public class SplashActivity extends AppCompatActivity {

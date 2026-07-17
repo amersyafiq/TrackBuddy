@@ -1,4 +1,4 @@
-package com.example.trackbuddy;
+package com.example.trackbuddy.activity;
 
 import android.annotation.SuppressLint;
 import android.content.DialogInterface;
@@ -10,13 +10,14 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.viewpager2.widget.ViewPager2;
+
+import com.example.trackbuddy.DBHelper;
+import com.example.trackbuddy.NavHelper;
+import com.example.trackbuddy.R;
+import com.example.trackbuddy.SliderAdapter;
 
 import java.util.ArrayList;
 import java.util.List;
