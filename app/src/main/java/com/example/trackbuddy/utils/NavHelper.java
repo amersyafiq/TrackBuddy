@@ -1,11 +1,12 @@
-package com.example.trackbuddy;
+package com.example.trackbuddy.utils;
 
 import android.app.Activity;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
+
+import com.example.trackbuddy.R;
 
 public class NavHelper {
 

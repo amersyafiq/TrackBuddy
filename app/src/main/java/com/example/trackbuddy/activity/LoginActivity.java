@@ -11,7 +11,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.trackbuddy.DBHelper;
+import com.example.trackbuddy.utils.DBHelper;
 import com.example.trackbuddy.R;
 
 public class LoginActivity extends AppCompatActivity implements View.OnClickListener {

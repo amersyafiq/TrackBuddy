@@ -1,4 +1,4 @@
-package com.example.trackbuddy;
+package com.example.trackbuddy.utils;
 
 import android.content.ContentValues;
 import android.content.Context;

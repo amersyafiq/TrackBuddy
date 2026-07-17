@@ -14,10 +14,10 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.viewpager2.widget.ViewPager2;
 
-import com.example.trackbuddy.DBHelper;
-import com.example.trackbuddy.NavHelper;
+import com.example.trackbuddy.utils.DBHelper;
+import com.example.trackbuddy.utils.NavHelper;
 import com.example.trackbuddy.R;
-import com.example.trackbuddy.SliderAdapter;
+import com.example.trackbuddy.adapter.SliderAdapter;
 
 import java.util.ArrayList;
 import java.util.List;
