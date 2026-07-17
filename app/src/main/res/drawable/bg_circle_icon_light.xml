@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Light circle for the icons inside the Home menu cards (View Friends / Events / Reports) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#DFF3F5" />
+</shape>
