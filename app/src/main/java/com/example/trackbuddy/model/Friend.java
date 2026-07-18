@@ -8,6 +8,7 @@ public class Friend implements Serializable {
     private String photoUri;
     private String name;
     private String gender;
+    private String dob;
     private String hpNo;
     private String email;
     private String address1;
@@ -18,12 +19,13 @@ public class Friend implements Serializable {
     public Friend() {
     }
 
-    public Friend(int id, String photoUri, String name, String gender, String hpNo, String email,
+    public Friend(int id, String photoUri, String name, String gender, String dob, String hpNo, String email,
                   String address1, String address2, String address3, String address4) {
         this.id = id;
         this.photoUri = photoUri;
         this.name = name;
         this.gender = gender;
+        this.dob = dob;
         this.hpNo = hpNo;
         this.email = email;
         this.address1 = address1;
@@ -37,6 +39,7 @@ public class Friend implements Serializable {
     public String getPhotoUri() { return photoUri; }
     public String getName() { return name; }
     public String getGender() { return gender; }
+    public String getDob() { return dob; }
     public String getHpNo() { return hpNo; }
     public String getEmail() { return email; }
     public String getAddress1() { return address1; }
@@ -49,6 +52,7 @@ public class Friend implements Serializable {
     public void setPhotoUri(String photoUri) { this.photoUri = photoUri; }
     public void setName(String name) { this.name = name; }
     public void setGender(String gender) { this.gender = gender; }
+    public void setDob(String dob) { this.dob = dob; }
     public void setHpNo(String hpNo) { this.hpNo = hpNo; }
     public void setEmail(String email) { this.email = email; }
     public void setAddress1(String address1) { this.address1 = address1; }

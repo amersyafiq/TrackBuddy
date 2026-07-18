@@ -34,4 +34,17 @@
     <!-- Status -->
     <color name="danger_red">#E4574C</color>
     <color name="link_blue">#2B7FD1</color>
+
+    <!-- Chart -->
+    <color name="chart_male">#2B7FD1</color>
+    <color name="chart_female">#EC4899</color>
+    <color name="chart_unspecified">#9CA3AF</color>
+    <color name="chart_palette_1">#1CA7B8</color>
+    <color name="chart_palette_2">#2B7FD1</color>
+    <color name="chart_palette_3">#EC8B3A</color>
+    <color name="chart_palette_4">#8B5CF6</color>
+    <color name="chart_palette_5">#22A06B</color>
+    <color name="chart_palette_6">#EC4899</color>
+    <color name="chart_palette_7">#E4574C</color>
+    <color name="chart_palette_8">#6B7280</color>
 </resources>

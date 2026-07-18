@@ -23,8 +23,8 @@ public class FriendProfileActivity extends AppCompatActivity implements View.OnC
     private String username;
     private Friend friend;
     private ImageView btnBack, imgProfilePhoto;
-    private TextView tvName, tvGenderBadge, tvPhone, tvEmail, tvAddress;
-    LinearLayout btnEdit, btnDelete;
+    private TextView tvName, tvGenderBadge, tvPhone, tvEmail, tvAddress, tvDob;
+    LinearLayout btnEdit, btnDelete, btnTriggerNotification;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,14 +44,17 @@ public class FriendProfileActivity extends AppCompatActivity implements View.OnC
         tvPhone = findViewById(R.id.tvPhone);
         tvEmail = findViewById(R.id.tvEmail);
         tvAddress = findViewById(R.id.tvAddress);
+        tvDob = findViewById(R.id.tvDob);
 
         btnBack = findViewById(R.id.btnBack);
         btnEdit = findViewById(R.id.btnEdit);
         btnDelete = findViewById(R.id.btnDelete);
+        btnTriggerNotification = findViewById(R.id.btnTriggerNotification);
 
         btnBack.setOnClickListener(this);
         btnEdit.setOnClickListener(this);
         btnDelete.setOnClickListener(this);
+        btnTriggerNotification.setOnClickListener(this);
     }
 
     @Override
@@ -70,6 +73,9 @@ public class FriendProfileActivity extends AppCompatActivity implements View.OnC
             startActivity(intent);
         }
         else if (id == R.id.btnDelete) confirmDelete();
+        else if (id == R.id.btnTriggerNotification) {
+            Utils.triggerBirthdayNotifications(this);
+        }
     }
 
     private void loadFriend() {
@@ -90,6 +96,7 @@ public class FriendProfileActivity extends AppCompatActivity implements View.OnC
         tvPhone.setText(friend.getHpNo() != null && !friend.getHpNo().isEmpty() ? friend.getHpNo() : "No phone number");
         tvEmail.setText(friend.getEmail() != null && !friend.getEmail().isEmpty() ? friend.getEmail() : "No email address");
         tvAddress.setText(friend.getFullAddress());
+        tvDob.setText(friend.getDob() != null && !friend.getDob().isEmpty() ? friend.getDob() : "No DOB set");
 
         String gender = friend.getGender() == null ? "" : friend.getGender();
         tvGenderBadge.setText(gender.toUpperCase());
