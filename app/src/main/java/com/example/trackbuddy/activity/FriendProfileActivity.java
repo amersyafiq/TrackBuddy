@@ -1,5 +1,6 @@
 package com.example.trackbuddy.activity;
 
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -63,7 +64,11 @@ public class FriendProfileActivity extends AppCompatActivity implements View.OnC
     public void onClick(View v) {
         int id = v.getId();
         if (id == R.id.btnBack) finish();
-        else if (id == R.id.btnEdit) {}
+        else if (id == R.id.btnEdit) {
+            Intent intent = new Intent(this, ManageFriendActivity.class);
+            intent.putExtra("FRIEND_ID", friendId);
+            startActivity(intent);
+        }
         else if (id == R.id.btnDelete) confirmDelete();
     }
 

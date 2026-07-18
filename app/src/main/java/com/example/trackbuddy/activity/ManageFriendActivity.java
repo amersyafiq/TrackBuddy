@@ -29,7 +29,7 @@ public class ManageFriendActivity extends AppCompatActivity implements View.OnCl
 
     private DBHelper dbHelper;
     private int friendId, userId;
-    private ImageView imgProfilePhoto, btnBack;
+    private ImageView imgProfilePhoto, btnBack, btnEditPhoto;
     private EditText etFullName, etPhone, etEmail, etAddress1, etAddress2, etAddress3, etAddress4;
     private Spinner spinnerGender;
     private TextView tvScreenTitle, tvSaveLabel;
@@ -46,6 +46,7 @@ public class ManageFriendActivity extends AppCompatActivity implements View.OnCl
                     }
                     selectedPhotoUri = uri.toString();
                     imgProfilePhoto.setPadding(0, 0, 0, 0);
+                    imgProfilePhoto.setImageTintList(null);
                     imgProfilePhoto.setImageURI(uri);
                 }
             });
@@ -74,10 +75,12 @@ public class ManageFriendActivity extends AppCompatActivity implements View.OnCl
 
         btnBack = findViewById(R.id.btnBack);
         btnSave = findViewById(R.id.btnSave);
+        btnEditPhoto = findViewById(R.id.btnEditPhoto);
 
         btnBack.setOnClickListener(this);
         btnSave.setOnClickListener(this);
         imgProfilePhoto.setOnClickListener(this);
+        btnEditPhoto.setOnClickListener(this);
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(getApplicationContext(), androidx.appcompat.R.layout.support_simple_spinner_dropdown_item, new String[]{"Male", "Female"});
         adapter.setDropDownViewResource(androidx.appcompat.R.layout.support_simple_spinner_dropdown_item);
@@ -94,7 +97,7 @@ public class ManageFriendActivity extends AppCompatActivity implements View.OnCl
     public void onClick(View v) {
         int id = v.getId();
         if (id == R.id.btnBack) finish();
-        else if (id == R.id.imgProfilePhoto) pickImageLauncher.launch("image/*");
+        else if (id == R.id.imgProfilePhoto || id == R.id.btnEditPhoto) pickImageLauncher.launch("image/*");
         else if (id == R.id.btnSave) saveFriend();
     }
 
@@ -126,6 +129,7 @@ public class ManageFriendActivity extends AppCompatActivity implements View.OnCl
             selectedPhotoUri = friend.getPhotoUri();
             try {
                 imgProfilePhoto.setPadding(0, 0, 0, 0);
+                imgProfilePhoto.setImageTintList(null);
                 imgProfilePhoto.setImageURI(Uri.parse(friend.getPhotoUri()));
             } catch (Exception ignored) {
             }
