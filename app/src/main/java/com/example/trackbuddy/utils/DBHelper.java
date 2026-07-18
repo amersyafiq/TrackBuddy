@@ -227,6 +227,31 @@ public class DBHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getReadableDatabase();
         return db.rawQuery("SELECT * FROM " + TABLE_FRIEND + " WHERE " + COL_FRIEND_ID + "=?", new String[]{String.valueOf(id)});
     }
+    public Friend getFriendObjById(int id) {
+        Friend friend = null;
+        Cursor c = getFriendById(id);
+        if (c != null) {
+            if (c.moveToFirst()) {
+                friend = cursorToFriend(c);
+            }
+            c.close();
+        }
+        return friend;
+    }
+    private Friend cursorToFriend(Cursor c) {
+        Friend f = new Friend();
+        f.setId(c.getInt(c.getColumnIndexOrThrow(COL_FRIEND_ID)));
+        f.setPhotoUri(c.getString(c.getColumnIndexOrThrow(COL_PHOTO_URI)));
+        f.setName(c.getString(c.getColumnIndexOrThrow(COL_NAME)));
+        f.setGender(c.getString(c.getColumnIndexOrThrow(COL_GENDER)));
+        f.setHpNo(c.getString(c.getColumnIndexOrThrow(COL_HP_NO)));
+        f.setEmail(c.getString(c.getColumnIndexOrThrow(COL_EMAIL)));
+        f.setAddress1(c.getString(c.getColumnIndexOrThrow(COL_ADDRESS1)));
+        f.setAddress2(c.getString(c.getColumnIndexOrThrow(COL_ADDRESS2)));
+        f.setAddress3(c.getString(c.getColumnIndexOrThrow(COL_ADDRESS3)));
+        f.setAddress4(c.getString(c.getColumnIndexOrThrow(COL_ADDRESS4)));
+        return f;
+    }
 
     // UPDATE: Update existing friend
     public int updateFriend(int id, String photoUri, String name, String gender, String hpNo, String email,
