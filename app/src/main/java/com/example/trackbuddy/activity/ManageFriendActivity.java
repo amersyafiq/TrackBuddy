@@ -1,5 +1,6 @@
 package com.example.trackbuddy.activity;
 
+import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -21,6 +22,7 @@ import com.example.trackbuddy.model.Friend;
 import com.example.trackbuddy.utils.DBHelper;
 import com.example.trackbuddy.utils.Utils;
 
+import java.util.Calendar;
 import java.util.regex.Pattern;
 
 public class ManageFriendActivity extends AppCompatActivity implements View.OnClickListener {
@@ -30,7 +32,7 @@ public class ManageFriendActivity extends AppCompatActivity implements View.OnCl
     private DBHelper dbHelper;
     private int friendId, userId;
     private ImageView imgProfilePhoto, btnBack, btnEditPhoto;
-    private EditText etFullName, etPhone, etEmail, etAddress1, etAddress2, etAddress3, etAddress4;
+    private EditText etFullName, etPhone, etEmail, etDob, etAddress1, etAddress2, etAddress3, etAddress4;
     private Spinner spinnerGender;
     private TextView tvScreenTitle, tvSaveLabel;
     LinearLayout btnSave;
@@ -41,8 +43,6 @@ public class ManageFriendActivity extends AppCompatActivity implements View.OnCl
                     try {
                         getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     } catch (SecurityException ignored) {
-                        // Some providers don't support persistable permissions; the URI still
-                        // works for the current session.
                     }
                     selectedPhotoUri = uri.toString();
                     imgProfilePhoto.setPadding(0, 0, 0, 0);
@@ -67,6 +67,7 @@ public class ManageFriendActivity extends AppCompatActivity implements View.OnCl
         etFullName = findViewById(R.id.etFullName);
         etPhone = findViewById(R.id.etPhone);
         etEmail = findViewById(R.id.etEmail);
+        etDob = findViewById(R.id.etDob);
         etAddress1 = findViewById(R.id.etAddress1);
         etAddress2 = findViewById(R.id.etAddress2);
         etAddress3 = findViewById(R.id.etAddress3);
@@ -81,6 +82,7 @@ public class ManageFriendActivity extends AppCompatActivity implements View.OnCl
         btnSave.setOnClickListener(this);
         imgProfilePhoto.setOnClickListener(this);
         btnEditPhoto.setOnClickListener(this);
+        etDob.setOnClickListener(this);
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(getApplicationContext(), androidx.appcompat.R.layout.support_simple_spinner_dropdown_item, new String[]{"Male", "Female"});
         adapter.setDropDownViewResource(androidx.appcompat.R.layout.support_simple_spinner_dropdown_item);
@@ -99,6 +101,21 @@ public class ManageFriendActivity extends AppCompatActivity implements View.OnCl
         if (id == R.id.btnBack) finish();
         else if (id == R.id.imgProfilePhoto || id == R.id.btnEditPhoto) pickImageLauncher.launch("image/*");
         else if (id == R.id.btnSave) saveFriend();
+        else if (id == R.id.etDob) showDatePicker();
+    }
+
+    private void showDatePicker() {
+        final Calendar c = Calendar.getInstance();
+        int year = c.get(Calendar.YEAR);
+        int month = c.get(Calendar.MONTH);
+        int day = c.get(Calendar.DAY_OF_MONTH);
+
+        DatePickerDialog datePickerDialog = new DatePickerDialog(this,
+                (view, year1, monthOfYear, dayOfMonth) -> {
+                    String date = String.format("%04d-%02d-%02d", year1, (monthOfYear + 1), dayOfMonth);
+                    etDob.setText(date);
+                }, year, month, day);
+        datePickerDialog.show();
     }
 
     private void loadExistingFriend() {
@@ -112,6 +129,7 @@ public class ManageFriendActivity extends AppCompatActivity implements View.OnCl
         etFullName.setText(friend.getName());
         etPhone.setText(friend.getHpNo());
         etEmail.setText(friend.getEmail());
+        etDob.setText(friend.getDob());
         etAddress1.setText(friend.getAddress1());
         etAddress2.setText(friend.getAddress2());
         etAddress3.setText(friend.getAddress3());
@@ -139,6 +157,7 @@ public class ManageFriendActivity extends AppCompatActivity implements View.OnCl
     private void saveFriend() {
         String name = etFullName.getText().toString().trim();
         String gender = spinnerGender.getSelectedItem() != null ? spinnerGender.getSelectedItem().toString() : "";
+        String dob = etDob.getText().toString().trim();
         String phone = etPhone.getText().toString().trim();
         String email = etEmail.getText().toString().trim();
         String add1 = etAddress1.getText().toString().trim();
@@ -146,13 +165,13 @@ public class ManageFriendActivity extends AppCompatActivity implements View.OnCl
         String add3 = etAddress3.getText().toString().trim();
         String add4 = etAddress4.getText().toString().trim();
 
-        if (!validateInput(name, phone, email)) {
+        if (!validateInput(name, dob, phone, email)) {
             return;
         }
 
         if (friendId == -1) {
             userId = Utils.getLoggedInUserId(this);
-            long newId = dbHelper.addFriend(userId, selectedPhotoUri, name, gender, phone, email, add1, add2, add3, add4);
+            long newId = dbHelper.addFriend(userId, selectedPhotoUri, name, gender, dob, phone, email, add1, add2, add3, add4);
             if (newId != -1) {
                 Toast.makeText(this, name + " added.", Toast.LENGTH_SHORT).show();
                 finish();
@@ -160,7 +179,7 @@ public class ManageFriendActivity extends AppCompatActivity implements View.OnCl
                 Toast.makeText(this, "Failed to save friend.", Toast.LENGTH_SHORT).show();
             }
         } else {
-            int rows = dbHelper.updateFriend(friendId, selectedPhotoUri, name, gender, phone, email, add1, add2, add3, add4);
+            int rows = dbHelper.updateFriend(friendId, selectedPhotoUri, name, gender, dob, phone, email, add1, add2, add3, add4);
             if (rows > 0) {
                 Toast.makeText(this, "Changes saved.", Toast.LENGTH_SHORT).show();
                 finish();
@@ -170,10 +189,16 @@ public class ManageFriendActivity extends AppCompatActivity implements View.OnCl
         }
     }
 
-    private boolean validateInput(String name, String phone, String email) {
+    private boolean validateInput(String name, String dob, String phone, String email) {
         if (name.isEmpty()) {
             etFullName.setError("Name is required");
             etFullName.requestFocus();
+            return false;
+        }
+
+        if (dob.isEmpty()) {
+            etDob.setError("Date of birth is required");
+            etDob.requestFocus();
             return false;
         }
 

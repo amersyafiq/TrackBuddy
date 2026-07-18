@@ -9,18 +9,19 @@ import android.database.sqlite.SQLiteOpenHelper;
 import com.example.trackbuddy.model.Friend;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class DBHelper extends SQLiteOpenHelper {
 
     // Database Information
     private static final String DATABASE_NAME = "trackbuddy.db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3;
 
     // --- TABLE NAMES ---
     private static final String TABLE_USER = "user_table";
     private static final String TABLE_FRIEND = "friend_table";
-    private static final String TABLE_EVENT = "event_table";
 
     // --- USER TABLE COLUMNS ---
     private static final String COL_USER_ID = "user_id";
@@ -32,6 +33,7 @@ public class DBHelper extends SQLiteOpenHelper {
     private static final String COL_PHOTO_URI = "photo_uri";
     private static final String COL_NAME = "name";
     private static final String COL_GENDER = "gender";
+    private static final String COL_DOB = "dob";
     private static final String COL_HP_NO = "hp_no";
     private static final String COL_EMAIL = "email";
     private static final String COL_ADDRESS1 = "address1";
@@ -39,16 +41,6 @@ public class DBHelper extends SQLiteOpenHelper {
     private static final String COL_ADDRESS3 = "address3";
     private static final String COL_ADDRESS4 = "address4";
     private static final String COL_F_USER_ID = "user_id"; // FK to User Table
-
-    // --- EVENT TABLE COLUMNS ---
-    private static final String COL_EVENT_ID = "event_id";
-    private static final String COL_EV_FRIEND_ID = "friend_id"; // FK
-    private static final String COL_TITLE = "title";
-    private static final String COL_EVENT_DATE = "event_date";
-    private static final String COL_EVENT_TIME = "event_time";
-    private static final String COL_NOTES = "notes";
-    private static final String COL_REMINDER_OFFSET = "reminder_offset";
-    private static final String COL_NOTIFIED = "notified";
 
     public DBHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -77,6 +69,7 @@ public class DBHelper extends SQLiteOpenHelper {
                 + COL_PHOTO_URI + " TEXT, "
                 + COL_NAME + " TEXT, "
                 + COL_GENDER + " TEXT, "
+                + COL_DOB + " TEXT, "
                 + COL_HP_NO + " TEXT, "
                 + COL_EMAIL + " TEXT, "
                 + COL_ADDRESS1 + " TEXT, "
@@ -86,30 +79,17 @@ public class DBHelper extends SQLiteOpenHelper {
                 + "FOREIGN KEY(" + COL_F_USER_ID + ") REFERENCES " + TABLE_USER + "(" + COL_USER_ID + ") ON DELETE CASCADE)";
         db.execSQL(createTableFriend);
 
-        // Event Table
-        String createTableEvent = "CREATE TABLE " + TABLE_EVENT + " ("
-                + COL_EVENT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
-                + COL_EV_FRIEND_ID + " INTEGER, "
-                + COL_TITLE + " TEXT, "
-                + COL_EVENT_DATE + " TEXT, "
-                + COL_EVENT_TIME + " TEXT, "
-                + COL_NOTES + " TEXT, "
-                + COL_REMINDER_OFFSET + " INTEGER, "
-                + COL_NOTIFIED + " INTEGER DEFAULT 0, "
-                + "FOREIGN KEY(" + COL_EV_FRIEND_ID + ") REFERENCES " + TABLE_FRIEND + "(" + COL_FRIEND_ID + ") ON DELETE CASCADE)";
-        db.execSQL(createTableEvent);
-
         // TEST DATA (admin / admin123)
         db.execSQL("INSERT INTO " + TABLE_USER + " (username, password) VALUES ('admin', 'admin123')");
-        db.execSQL("INSERT INTO " + TABLE_FRIEND + " (name, user_id, gender, hp_no, email, address4) VALUES ('Nabil', 1, 'Male', '012-3456789', 'nabil@example.com', 'SELANGOR')");
-        db.execSQL("INSERT INTO " + TABLE_FRIEND + " (name, user_id, gender, hp_no, email, address4) VALUES ('Sofiya', 1, 'Female', '019-8765432', 'sofiya@example.com', 'KUALA LUMPUR')");
+        db.execSQL("INSERT INTO " + TABLE_FRIEND + " (name, user_id, gender, dob, hp_no, email, address4) VALUES ('Nabil', 1, 'Male', '1995-05-20', '012-3456789', 'nabil@example.com', 'SELANGOR')");
+        db.execSQL("INSERT INTO " + TABLE_FRIEND + " (name, user_id, gender, dob, hp_no, email, address4) VALUES ('Sofiya', 1, 'Female', '1998-12-15', '019-8765432', 'sofiya@example.com', 'KUALA LUMPUR')");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_EVENT);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_FRIEND);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_USER);
+        db.execSQL("DROP TABLE IF EXISTS event_table");
         onCreate(db);
     }
 
@@ -151,7 +131,7 @@ public class DBHelper extends SQLiteOpenHelper {
     }
 
     // CREATE: Add a new friend
-    public long addFriend(int userId, String photoUri, String name, String gender, String hpNo, String email,
+    public long addFriend(int userId, String photoUri, String name, String gender, String dob, String hpNo, String email,
                           String add1, String add2, String add3, String add4) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
@@ -159,6 +139,7 @@ public class DBHelper extends SQLiteOpenHelper {
         values.put(COL_PHOTO_URI, photoUri);
         values.put(COL_NAME, name);
         values.put(COL_GENDER, gender);
+        values.put(COL_DOB, dob);
         values.put(COL_HP_NO, hpNo);
         values.put(COL_EMAIL, email);
         values.put(COL_ADDRESS1, add1);
@@ -177,18 +158,7 @@ public class DBHelper extends SQLiteOpenHelper {
 
         if (cursor.moveToFirst()) {
             do {
-                Friend friend = new Friend();
-                friend.setId(cursor.getInt(cursor.getColumnIndexOrThrow(COL_FRIEND_ID)));
-                friend.setPhotoUri(cursor.getString(cursor.getColumnIndexOrThrow(COL_PHOTO_URI)));
-                friend.setName(cursor.getString(cursor.getColumnIndexOrThrow(COL_NAME)));
-                friend.setGender(cursor.getString(cursor.getColumnIndexOrThrow(COL_GENDER)));
-                friend.setHpNo(cursor.getString(cursor.getColumnIndexOrThrow(COL_HP_NO)));
-                friend.setEmail(cursor.getString(cursor.getColumnIndexOrThrow(COL_EMAIL)));
-                friend.setAddress1(cursor.getString(cursor.getColumnIndexOrThrow(COL_ADDRESS1)));
-                friend.setAddress2(cursor.getString(cursor.getColumnIndexOrThrow(COL_ADDRESS2)));
-                friend.setAddress3(cursor.getString(cursor.getColumnIndexOrThrow(COL_ADDRESS3)));
-                friend.setAddress4(cursor.getString(cursor.getColumnIndexOrThrow(COL_ADDRESS4)));
-                list.add(friend);
+                list.add(cursorToFriend(cursor));
             } while (cursor.moveToNext());
         }
         cursor.close();
@@ -204,18 +174,7 @@ public class DBHelper extends SQLiteOpenHelper {
 
         if (cursor.moveToFirst()) {
             do {
-                Friend friend = new Friend();
-                friend.setId(cursor.getInt(cursor.getColumnIndexOrThrow(COL_FRIEND_ID)));
-                friend.setPhotoUri(cursor.getString(cursor.getColumnIndexOrThrow(COL_PHOTO_URI)));
-                friend.setName(cursor.getString(cursor.getColumnIndexOrThrow(COL_NAME)));
-                friend.setGender(cursor.getString(cursor.getColumnIndexOrThrow(COL_GENDER)));
-                friend.setHpNo(cursor.getString(cursor.getColumnIndexOrThrow(COL_HP_NO)));
-                friend.setEmail(cursor.getString(cursor.getColumnIndexOrThrow(COL_EMAIL)));
-                friend.setAddress1(cursor.getString(cursor.getColumnIndexOrThrow(COL_ADDRESS1)));
-                friend.setAddress2(cursor.getString(cursor.getColumnIndexOrThrow(COL_ADDRESS2)));
-                friend.setAddress3(cursor.getString(cursor.getColumnIndexOrThrow(COL_ADDRESS3)));
-                friend.setAddress4(cursor.getString(cursor.getColumnIndexOrThrow(COL_ADDRESS4)));
-                list.add(friend);
+                list.add(cursorToFriend(cursor));
             } while (cursor.moveToNext());
         }
         cursor.close();
@@ -244,6 +203,7 @@ public class DBHelper extends SQLiteOpenHelper {
         f.setPhotoUri(c.getString(c.getColumnIndexOrThrow(COL_PHOTO_URI)));
         f.setName(c.getString(c.getColumnIndexOrThrow(COL_NAME)));
         f.setGender(c.getString(c.getColumnIndexOrThrow(COL_GENDER)));
+        f.setDob(c.getString(c.getColumnIndexOrThrow(COL_DOB)));
         f.setHpNo(c.getString(c.getColumnIndexOrThrow(COL_HP_NO)));
         f.setEmail(c.getString(c.getColumnIndexOrThrow(COL_EMAIL)));
         f.setAddress1(c.getString(c.getColumnIndexOrThrow(COL_ADDRESS1)));
@@ -254,13 +214,14 @@ public class DBHelper extends SQLiteOpenHelper {
     }
 
     // UPDATE: Update existing friend
-    public int updateFriend(int id, String photoUri, String name, String gender, String hpNo, String email,
+    public int updateFriend(int id, String photoUri, String name, String gender, String dob, String hpNo, String email,
                             String add1, String add2, String add3, String add4) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(COL_PHOTO_URI, photoUri);
         values.put(COL_NAME, name);
         values.put(COL_GENDER, gender);
+        values.put(COL_DOB, dob);
         values.put(COL_HP_NO, hpNo);
         values.put(COL_EMAIL, email);
         values.put(COL_ADDRESS1, add1);
@@ -271,7 +232,7 @@ public class DBHelper extends SQLiteOpenHelper {
         return db.update(TABLE_FRIEND, values, COL_FRIEND_ID + "=?", new String[]{String.valueOf(id)});
     }
 
-    // DELETE: Delete friend (Cascades to delete linked events due to ON DELETE CASCADE)
+    // DELETE: Delete friend
     public void deleteFriend(int id) {
         SQLiteDatabase db = this.getWritableDatabase();
         db.delete(TABLE_FRIEND, COL_FRIEND_ID + "=?", new String[]{String.valueOf(id)});
@@ -283,64 +244,38 @@ public class DBHelper extends SQLiteOpenHelper {
         return db.rawQuery("SELECT " + COL_GENDER + ", COUNT(*) as count FROM " + TABLE_FRIEND + " GROUP BY " + COL_GENDER, null);
     }
 
+    public Map<String, Integer> getGenderCounts() {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        Cursor cursor = getGenderCount();
+        if (cursor.moveToFirst()) {
+            do {
+                String gender = cursor.getString(0);
+                int count = cursor.getInt(1);
+                counts.put(gender != null ? gender : "Unknown", count);
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        return counts;
+    }
+
     // Get count of friends grouped by state (For Bar Chart)
     public Cursor getStateCount() {
         SQLiteDatabase db = this.getReadableDatabase();
         return db.rawQuery("SELECT " + COL_ADDRESS4 + ", COUNT(*) as count FROM " + TABLE_FRIEND + " GROUP BY " + COL_ADDRESS4, null);
     }
 
-    // CREATE: Add new event
-    public long addEvent(int friendId, String title, String date, String time, String notes, int reminderOffset) {
-        SQLiteDatabase db = this.getWritableDatabase();
-        ContentValues values = new ContentValues();
-        values.put(COL_EV_FRIEND_ID, friendId);
-        values.put(COL_TITLE, title);
-        values.put(COL_EVENT_DATE, date);
-        values.put(COL_EVENT_TIME, time);
-        values.put(COL_NOTES, notes);
-        values.put(COL_REMINDER_OFFSET, reminderOffset);
-        values.put(COL_NOTIFIED, 0); // Default to not notified
-
-        return db.insert(TABLE_EVENT, null, values);
-    }
-
-    // READ: Get all events (Joined with friend table to get the friend's name/photo)
-    public Cursor getAllEvents() {
-        SQLiteDatabase db = this.getReadableDatabase();
-        String query = "SELECT e.*, f." + COL_NAME + ", f." + COL_PHOTO_URI +
-                " FROM " + TABLE_EVENT + " e " +
-                " INNER JOIN " + TABLE_FRIEND + " f ON e." + COL_EV_FRIEND_ID + " = f." + COL_FRIEND_ID +
-                " ORDER BY e." + COL_EVENT_DATE + " ASC, e." + COL_EVENT_TIME + " ASC";
-        return db.rawQuery(query, null);
-    }
-
-    // UPDATE: Edit event
-    public int updateEvent(int eventId, int friendId, String title, String date, String time, String notes, int reminderOffset) {
-        SQLiteDatabase db = this.getWritableDatabase();
-        ContentValues values = new ContentValues();
-        values.put(COL_EV_FRIEND_ID, friendId);
-        values.put(COL_TITLE, title);
-        values.put(COL_EVENT_DATE, date);
-        values.put(COL_EVENT_TIME, time);
-        values.put(COL_NOTES, notes);
-        values.put(COL_REMINDER_OFFSET, reminderOffset);
-        values.put(COL_NOTIFIED, 0); // Reset notification flag if updated
-
-        return db.update(TABLE_EVENT, values, COL_EVENT_ID + "=?", new String[]{String.valueOf(eventId)});
-    }
-
-    // DELETE: Delete event
-    public void deleteEvent(int eventId) {
-        SQLiteDatabase db = this.getWritableDatabase();
-        db.delete(TABLE_EVENT, COL_EVENT_ID + "=?", new String[]{String.valueOf(eventId)});
-    }
-
-    // Mark event as notified (To avoid duplicate AlarmManager triggers)
-    public void markEventNotified(int eventId) {
-        SQLiteDatabase db = this.getWritableDatabase();
-        ContentValues values = new ContentValues();
-        values.put(COL_NOTIFIED, 1);
-        db.update(TABLE_EVENT, values, COL_EVENT_ID + "=?", new String[]{String.valueOf(eventId)});
+    public Map<String, Integer> getStateCounts() {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        Cursor cursor = getStateCount();
+        if (cursor.moveToFirst()) {
+            do {
+                String state = cursor.getString(0);
+                int count = cursor.getInt(1);
+                counts.put(state != null && !state.isEmpty() ? state : "Other", count);
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        return counts;
     }
 
     // --- STATISTICS METHODS ---
@@ -354,42 +289,42 @@ public class DBHelper extends SQLiteOpenHelper {
         return count;
     }
 
-    public int getEventsCount(int userId) {
-        SQLiteDatabase db = this.getReadableDatabase();
-        String query = "SELECT COUNT(*) FROM " + TABLE_EVENT + " e " +
-                " JOIN " + TABLE_FRIEND + " f ON e." + COL_EV_FRIEND_ID + " = f." + COL_FRIEND_ID +
-                " WHERE f." + COL_F_USER_ID + "=?";
-        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(userId)});
-        int count = 0;
-        if (cursor.moveToFirst()) count = cursor.getInt(0);
-        cursor.close();
-        return count;
-    }
-
     /**
      * Get the upcoming birthday.
-     * Note: This assumes birthdays are stored in the EVENT table with title "Birthday"
-     * or similar. If there's no specific birthday field, we might look for events.
      */
     public String getUpcomingBirthday(int userId) {
         SQLiteDatabase db = this.getReadableDatabase();
-        // Look for the event with "Birthday" in the title, closest to current date (and in the future)
-        // Sort by date. This is simplified logic.
-        String query = "SELECT f." + COL_NAME + ", e." + COL_EVENT_DATE +
-                " FROM " + TABLE_EVENT + " e " +
-                " JOIN " + TABLE_FRIEND + " f ON e." + COL_EV_FRIEND_ID + " = f." + COL_FRIEND_ID +
-                " WHERE f." + COL_F_USER_ID + "=? AND e." + COL_TITLE + " LIKE '%Birthday%'" +
-                " AND e." + COL_EVENT_DATE + " >= date('now')" +
-                " ORDER BY e." + COL_EVENT_DATE + " ASC LIMIT 1";
+        // SQL query to find the friend whose birthday is closest to today.
+        // strftime('%m-%d', dob) gives us the month and day.
+        String query = "SELECT " + COL_NAME + ", " + COL_DOB +
+                " FROM " + TABLE_FRIEND +
+                " WHERE " + COL_F_USER_ID + "=? " +
+                " ORDER BY strftime('%m-%d', " + COL_DOB + ") >= strftime('%m-%d', 'now') DESC, strftime('%m-%d', " + COL_DOB + ") ASC LIMIT 1";
 
         Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(userId)});
         String result = "No upcoming birthdays";
         if (cursor.moveToFirst()) {
             String name = cursor.getString(0);
-            String date = cursor.getString(1);
-            result = name + "\u0027s birthday is on " + date;
+            String dob = cursor.getString(1);
+            result = name + "'s birthday is on " + dob;
         }
         cursor.close();
         return result;
+    }
+
+    public List<Friend> getFriendsWithBirthdayTomorrow(int userId) {
+        List<Friend> list = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        // date('now', '+1 day') gives us tomorrow's date.
+        String query = "SELECT * FROM " + TABLE_FRIEND +
+                " WHERE " + COL_F_USER_ID + "=? AND strftime('%m-%d', " + COL_DOB + ") = strftime('%m-%d', 'now', '+1 day')";
+        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(userId)});
+        if (cursor.moveToFirst()) {
+            do {
+                list.add(cursorToFriend(cursor));
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        return list;
     }
 }

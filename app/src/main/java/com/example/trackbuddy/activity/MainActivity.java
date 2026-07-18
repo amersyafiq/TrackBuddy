@@ -25,7 +25,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     ViewPager2 viewPager2;
     TextView tvGreeting;
     ImageView btnLogout;
-    LinearLayout cardViewFriends, cardEvents, cardReports, btnAddFriend;
+    LinearLayout cardViewFriends, cardReports, btnAddFriend;
 
     @SuppressLint("SetTextI18n")
     @Override
@@ -44,13 +44,11 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         btnLogout = findViewById(R.id.btnLogout);
 
         cardViewFriends = findViewById(R.id.cardViewFriends);
-        cardEvents = findViewById(R.id.cardEvents);
-        cardReports = findViewById(R.id.navReports);
+        cardReports = findViewById(R.id.cardReports);
         btnAddFriend = findViewById(R.id.btnAddFriend);
 
         btnLogout.setOnClickListener(this);
         cardViewFriends.setOnClickListener(this);
-        cardEvents.setOnClickListener(this);
         cardReports.setOnClickListener(this);
         btnAddFriend.setOnClickListener(this);
 
@@ -59,12 +57,10 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 
         // Fetch real statistics from database for this specific user
         int friendsCount = dbHelper.getFriendsCount(userId);
-        int eventsCount = dbHelper.getEventsCount(userId);
         String upcomingBirthday = dbHelper.getUpcomingBirthday(userId);
 
         List<String> titles = new ArrayList<>();
         titles.add(friendsCount + " friends");
-        titles.add(eventsCount + " activities");
         titles.add(upcomingBirthday);
 
         SliderAdapter adapter = new SliderAdapter(titles);
@@ -77,7 +73,14 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     @Override
     public void onClick(View v) {
         int id = v.getId();
-        if (id == R.id.btnLogout) Utils.showLogoutDialog(this);
-        else if (id == R.id.cardViewFriends) startActivity(new Intent(this, FriendsListActivity.class));
+        if (id == R.id.btnLogout) {
+            Utils.showLogoutDialog(this);
+        } else if (id == R.id.cardViewFriends) {
+            startActivity(new Intent(this, FriendsListActivity.class));
+        } else if (id == R.id.cardReports) {
+            startActivity(new Intent(this, ReportActivity.class));
+        } else if (id == R.id.btnAddFriend) {
+            startActivity(new Intent(this, ManageFriendActivity.class));
+        }
     }
 }
