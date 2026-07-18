@@ -31,6 +31,7 @@ public class FriendProfileActivity extends AppCompatActivity implements View.OnC
         if (!Utils.checkSession(this)) return;
         setContentView(R.layout.activity_friend_profile);
 
+        friendId = getIntent().getIntExtra("FRIEND_ID", -1);
         dbHelper = new DBHelper(this);
 
         userId = Utils.getLoggedInUserId(this);
@@ -50,6 +51,12 @@ public class FriendProfileActivity extends AppCompatActivity implements View.OnC
         btnBack.setOnClickListener(this);
         btnEdit.setOnClickListener(this);
         btnDelete.setOnClickListener(this);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadFriend();
     }
 
     @Override
@@ -81,13 +88,13 @@ public class FriendProfileActivity extends AppCompatActivity implements View.OnC
 
         String gender = friend.getGender() == null ? "" : friend.getGender();
         tvGenderBadge.setText(gender.toUpperCase());
-//        if (gender.equalsIgnoreCase("Male")) {
-//            tvGenderBadge.setBackgroundResource(R.drawable.bg_badge_male);
-//            tvGenderBadge.setTextColor(getResources().getColor(R.color.badge_male_text));
-//        } else if (gender.equalsIgnoreCase("Female")) {
-//            tvGenderBadge.setBackgroundResource(R.drawable.bg_badge_female);
-//            tvGenderBadge.setTextColor(getResources().getColor(R.color.badge_female_text));
-//        }
+        if (gender.equalsIgnoreCase("Male")) {
+            tvGenderBadge.setBackgroundResource(R.drawable.bg_badge_male);
+            tvGenderBadge.setTextColor(getResources().getColor(R.color.badge_male_text));
+        } else if (gender.equalsIgnoreCase("Female")) {
+            tvGenderBadge.setBackgroundResource(R.drawable.bg_badge_female);
+            tvGenderBadge.setTextColor(getResources().getColor(R.color.badge_female_text));
+        }
 
         if (friend.getPhotoUri() != null && !friend.getPhotoUri().trim().isEmpty()) {
             try {

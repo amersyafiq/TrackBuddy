@@ -38,8 +38,8 @@
             android:id="@+id/btnBack"
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:layout_marginStart="24dp"
-            android:layout_marginTop="24dp"
+            android:layout_marginStart="28dp"
+            android:layout_marginTop="42dp"
             android:padding="9dp"
             android:background="@drawable/bg_circle_white"
             android:src="@drawable/ic_back"
@@ -47,7 +47,10 @@
             android:elevation="2dp"
             android:contentDescription="Back"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
+            app:layout_constraintStart_toStartOf="parent"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground" />
 
         <!-- Profile Photo and Name -->
         <com.google.android.material.imageview.ShapeableImageView
@@ -119,8 +122,8 @@
                 android:gravity="center_vertical">
 
                 <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="23dp"
+                    android:layout_height="23dp"
                     android:src="@drawable/ic_phone"
                     app:tint="@color/primary_teal" />
 
@@ -132,7 +135,7 @@
                     android:layout_marginStart="14dp"
                     android:text="019-8765432"
                     android:textColor="@color/text_primary"
-                    android:textSize="18sp" />
+                    android:textSize="20sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -143,8 +146,8 @@
                 android:gravity="center_vertical">
 
                 <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
                     android:src="@drawable/ic_email"
                     app:tint="@color/primary_teal" />
 
@@ -156,7 +159,7 @@
                     android:layout_marginStart="14dp"
                     android:text="sarah.jenkins@example.com"
                     android:textColor="@color/text_primary"
-                    android:textSize="18sp" />
+                    android:textSize="20sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -180,7 +183,7 @@
                     android:layout_marginStart="14dp"
                     android:text="No. 66 Jalan Kenari, Taman Kenari, 43000 Kajang, Selangor"
                     android:textColor="@color/text_primary"
-                    android:textSize="18sp"
+                    android:textSize="20sp"
                     android:lineSpacingExtra="3dp" />
             </LinearLayout>
         </LinearLayout>
@@ -203,6 +206,7 @@
                 android:background="@drawable/bg_button_danger_outline"
                 android:clickable="true"
                 android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 android:gravity="center"
                 android:orientation="horizontal"
                 android:padding="15dp">
@@ -225,6 +229,7 @@
                 android:background="@drawable/bg_button_teal"
                 android:clickable="true"
                 android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 android:gravity="center"
                 android:orientation="horizontal"
                 android:padding="15dp">
