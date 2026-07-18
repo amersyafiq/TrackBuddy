@@ -34,7 +34,6 @@ public class FriendsListActivity extends AppCompatActivity implements View.OnCli
     private EditText etSearch;
     private FriendAdapter adapter;
     private int userId;
-    private String username;
 
     private final List<Friend> friendList = new ArrayList<>();
 
@@ -47,7 +46,6 @@ public class FriendsListActivity extends AppCompatActivity implements View.OnCli
         dbHelper = new DBHelper(this);
 
         userId = Utils.getLoggedInUserId(this);
-        username = Utils.getLoggedInUsername(this);
 
         recyclerFriends = findViewById(R.id.recyclerFriends);
         tvEmptyState = findViewById(R.id.tvEmptyState);
@@ -78,7 +76,7 @@ public class FriendsListActivity extends AppCompatActivity implements View.OnCli
     public void onClick(View v) {
         int id = v.getId();
         if (id == R.id.btnLogout) Utils.showLogoutDialog(this);
-//        else if (id == R.id.btnAddFriend) startActivity(new Intent(this, AddFriendActivity.class));
+        else if (id == R.id.btnAddFriend) startActivity(new Intent(this, ManageFriendActivity.class));
     }
 
     @Override
@@ -90,7 +88,7 @@ public class FriendsListActivity extends AppCompatActivity implements View.OnCli
 
     @Override
     public void onEditClick(Friend friend) {
-        Intent intent = new Intent(this, FriendProfileActivity.class);
+        Intent intent = new Intent(this, ManageFriendActivity.class);
         intent.putExtra("FRIEND_ID", friend.getId());
         startActivity(intent);
     }

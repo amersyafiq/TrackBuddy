@@ -12,6 +12,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.TrackBuddy">
         <activity
+            android:name=".activity.ManageFriendActivity"
+            android:exported="false" />
+        <activity
             android:name=".activity.FriendProfileActivity"
             android:exported="false" />
         <activity
