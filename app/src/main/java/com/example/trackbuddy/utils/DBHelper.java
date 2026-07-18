@@ -239,14 +239,14 @@ public class DBHelper extends SQLiteOpenHelper {
     }
 
     // Get count of friends grouped by gender (For Pie/Bar Chart)
-    public Cursor getGenderCount() {
+    public Cursor getGenderCount(int userId) {
         SQLiteDatabase db = this.getReadableDatabase();
-        return db.rawQuery("SELECT " + COL_GENDER + ", COUNT(*) as count FROM " + TABLE_FRIEND + " GROUP BY " + COL_GENDER, null);
+        return db.rawQuery("SELECT " + COL_GENDER + ", COUNT(*) as count FROM " + TABLE_FRIEND + " WHERE " + COL_F_USER_ID + "=? GROUP BY " + COL_GENDER, new String[]{String.valueOf(userId)});
     }
 
-    public Map<String, Integer> getGenderCounts() {
+    public Map<String, Integer> getGenderCounts(int userId) {
         Map<String, Integer> counts = new LinkedHashMap<>();
-        Cursor cursor = getGenderCount();
+        Cursor cursor = getGenderCount(userId);
         if (cursor.moveToFirst()) {
             do {
                 String gender = cursor.getString(0);
@@ -259,14 +259,14 @@ public class DBHelper extends SQLiteOpenHelper {
     }
 
     // Get count of friends grouped by state (For Bar Chart)
-    public Cursor getStateCount() {
+    public Cursor getStateCount(int userId) {
         SQLiteDatabase db = this.getReadableDatabase();
-        return db.rawQuery("SELECT " + COL_ADDRESS4 + ", COUNT(*) as count FROM " + TABLE_FRIEND + " GROUP BY " + COL_ADDRESS4, null);
+        return db.rawQuery("SELECT " + COL_ADDRESS4 + ", COUNT(*) as count FROM " + TABLE_FRIEND + " WHERE " + COL_F_USER_ID + "=? GROUP BY " + COL_ADDRESS4, new String[]{String.valueOf(userId)});
     }
 
-    public Map<String, Integer> getStateCounts() {
+    public Map<String, Integer> getStateCounts(int userId) {
         Map<String, Integer> counts = new LinkedHashMap<>();
-        Cursor cursor = getStateCount();
+        Cursor cursor = getStateCount(userId);
         if (cursor.moveToFirst()) {
             do {
                 String state = cursor.getString(0);
@@ -278,8 +278,6 @@ public class DBHelper extends SQLiteOpenHelper {
         return counts;
     }
 
-    // --- STATISTICS METHODS ---
-
     public int getFriendsCount(int userId) {
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = db.rawQuery("SELECT COUNT(*) FROM " + TABLE_FRIEND + " WHERE " + COL_F_USER_ID + "=?", new String[]{String.valueOf(userId)});
@@ -289,17 +287,13 @@ public class DBHelper extends SQLiteOpenHelper {
         return count;
     }
 
-    /**
-     * Get the upcoming birthday.
-     */
     public String getUpcomingBirthday(int userId) {
         SQLiteDatabase db = this.getReadableDatabase();
-        // SQL query to find the friend whose birthday is closest to today.
-        // strftime('%m-%d', dob) gives us the month and day.
         String query = "SELECT " + COL_NAME + ", " + COL_DOB +
-                " FROM " + TABLE_FRIEND +
-                " WHERE " + COL_F_USER_ID + "=? " +
-                " ORDER BY strftime('%m-%d', " + COL_DOB + ") >= strftime('%m-%d', 'now') DESC, strftime('%m-%d', " + COL_DOB + ") ASC LIMIT 1";
+                        " FROM " + TABLE_FRIEND +
+                        " WHERE " + COL_F_USER_ID + "=? " +
+                        " ORDER BY strftime('%m-%d', " + COL_DOB + ") >= strftime('%m-%d', 'now') DESC, strftime('%m-%d', " + COL_DOB + ") ASC " +
+                        " LIMIT 1";
 
         Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(userId)});
         String result = "No upcoming birthdays";
@@ -310,21 +304,5 @@ public class DBHelper extends SQLiteOpenHelper {
         }
         cursor.close();
         return result;
-    }
-
-    public List<Friend> getFriendsWithBirthdayTomorrow(int userId) {
-        List<Friend> list = new ArrayList<>();
-        SQLiteDatabase db = this.getReadableDatabase();
-        // date('now', '+1 day') gives us tomorrow's date.
-        String query = "SELECT * FROM " + TABLE_FRIEND +
-                " WHERE " + COL_F_USER_ID + "=? AND strftime('%m-%d', " + COL_DOB + ") = strftime('%m-%d', 'now', '+1 day')";
-        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(userId)});
-        if (cursor.moveToFirst()) {
-            do {
-                list.add(cursorToFriend(cursor));
-            } while (cursor.moveToNext());
-        }
-        cursor.close();
-        return list;
     }
 }

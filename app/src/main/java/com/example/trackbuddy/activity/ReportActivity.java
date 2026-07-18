@@ -44,6 +44,7 @@ public class ReportActivity extends AppCompatActivity implements View.OnClickLis
     private BarChart barChartGender;
     private PieChart pieChartState;
     private ImageView btnLogout;
+    private int userId;
     private final int[] statePalette = new int[]{
             R.color.chart_palette_1, R.color.chart_palette_2, R.color.chart_palette_3,
             R.color.chart_palette_4, R.color.chart_palette_5, R.color.chart_palette_6,
@@ -56,6 +57,8 @@ public class ReportActivity extends AppCompatActivity implements View.OnClickLis
         setContentView(R.layout.activity_report);
 
         dbHelper = new DBHelper(this);
+
+        userId = Utils.getLoggedInUserId(this);
 
         btnLogout = findViewById(R.id.btnLogout);
         barChartGender = findViewById(R.id.barChartGender);
@@ -81,7 +84,7 @@ public class ReportActivity extends AppCompatActivity implements View.OnClickLis
     }
 
     private void loadGenderChart() {
-        Map<String, Integer> counts = dbHelper.getGenderCounts();
+        Map<String, Integer> counts = dbHelper.getGenderCounts(userId);
 
         if (counts.isEmpty()) {
             barChartGender.setVisibility(View.GONE);
@@ -125,7 +128,7 @@ public class ReportActivity extends AppCompatActivity implements View.OnClickLis
     }
 
     private void loadStateChart() {
-        Map<String, Integer> counts = dbHelper.getStateCounts();
+        Map<String, Integer> counts = dbHelper.getStateCounts(userId);
 
         if (counts.isEmpty()) {
             pieChartState.setVisibility(View.GONE);
