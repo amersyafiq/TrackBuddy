@@ -24,7 +24,7 @@ public class FriendProfileActivity extends AppCompatActivity implements View.OnC
     private Friend friend;
     private ImageView btnBack, imgProfilePhoto;
     private TextView tvName, tvGenderBadge, tvPhone, tvEmail, tvAddress, tvDob;
-    LinearLayout btnEdit, btnDelete, btnTriggerNotification;
+    LinearLayout btnEdit, btnDelete;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,12 +49,10 @@ public class FriendProfileActivity extends AppCompatActivity implements View.OnC
         btnBack = findViewById(R.id.btnBack);
         btnEdit = findViewById(R.id.btnEdit);
         btnDelete = findViewById(R.id.btnDelete);
-        btnTriggerNotification = findViewById(R.id.btnTriggerNotification);
 
         btnBack.setOnClickListener(this);
         btnEdit.setOnClickListener(this);
         btnDelete.setOnClickListener(this);
-        btnTriggerNotification.setOnClickListener(this);
     }
 
     @Override
@@ -73,9 +71,6 @@ public class FriendProfileActivity extends AppCompatActivity implements View.OnC
             startActivity(intent);
         }
         else if (id == R.id.btnDelete) confirmDelete();
-        else if (id == R.id.btnTriggerNotification) {
-            Utils.triggerBirthdayNotifications(this);
-        }
     }
 
     private void loadFriend() {
