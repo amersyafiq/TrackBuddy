@@ -83,14 +83,16 @@ public class FriendsListActivity extends AppCompatActivity implements View.OnCli
 
     @Override
     public void onFriendClick(Friend friend) {
-
+        Intent intent = new Intent(this, FriendProfileActivity.class);
+        intent.putExtra("FRIEND_ID", friend.getId());
+        startActivity(intent);
     }
 
     @Override
     public void onEditClick(Friend friend) {
-//        Intent intent = new Intent(this, FriendDetailActivity.class);
-//        intent.putExtra("FRIEND_ID", friend.getId());
-//        startActivity(intent);
+        Intent intent = new Intent(this, FriendProfileActivity.class);
+        intent.putExtra("FRIEND_ID", friend.getId());
+        startActivity(intent);
     }
 
     @Override

@@ -56,7 +56,6 @@ public class Friend implements Serializable {
     public void setAddress3(String address3) { this.address3 = address3; }
     public void setAddress4(String address4) { this.address4 = address4; }
 
-    /** Convenience: builds a single-line display address from the 4 address fields. */
     public String getFullAddress() {
         StringBuilder sb = new StringBuilder();
         String[] parts = {address1, address2, address3, address4};
@@ -69,7 +68,6 @@ public class Friend implements Serializable {
         return sb.length() > 0 ? sb.toString() : "No address on file";
     }
 
-    /** Convenience: initials used for the avatar placeholder when there is no photo. */
     public String getInitials() {
         if (name == null || name.trim().isEmpty()) return "?";
         String[] words = name.trim().split("\\s+");
